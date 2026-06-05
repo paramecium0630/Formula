@@ -1,0 +1,737 @@
+% !TeX program = pdflatex
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.7em}
+\setlist[itemize]{leftmargin=1.8em}
+\setlist[enumerate]{leftmargin=1.8em}
+
+\newcounter{formulaentry}
+
+\newenvironment{formulaentry}[2][]{
+    \refstepcounter{formulaentry}
+    \par\medskip
+    \hrule
+    \vspace{0.6em}
+    \textbf{Formula \theformulaentry: #2}
+    \if\relax\detokenize{#1}\relax\else\hfill\textit{#1}\fi
+    \par\medskip
+}{
+    \vspace{0.4em}
+    \hrule
+    \par\medskip
+}
+
+\newcommand{\tags}[1]{\textbf{Tags:} #1}
+\newcommand{\conditions}[1]{\textbf{Conditions:} #1}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\xx}{\bm{x}}
+\newcommand{\FF}{\bm{F}}
+\newcommand{\bb}{\bm{b}}
+\newcommand{\etaVec}{\bm{\eta}}
+\newcommand{\WW}{\mathcal{W}}
+\newcommand{\QQ}{\bm{Q}}
+\newcommand{\transpose}{\mathsf{T}}
+
+\title{Energetics of Noisy Network Dynamics Under Time-Dependent Protocols}
+\author{}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Purpose and Notation}
+
+This note studies how heat, work, entropy, and internal energy accumulate along
+a trajectory when the network parameters themselves are changed in time. The
+calculation is done directly in the original coordinates $\xx$, without
+introducing a fixed point and without linearizing around one.
+
+The time-dependent external protocol is denoted by
+\[
+    p(t)=\{r_i(t),W_{ij}(t)\}.
+\]
+Here $W_{ij}$ is the network edge weight. Work is always denoted by
+$\WW$, so that network weights and thermodynamic work are not confused.
+
+Unless stated otherwise, protocol work is written as work done on the system,
+while nonconservative work is written as work done by the asymmetric network
+couplings on the environment:
+\[
+    \Delta U
+    =
+    Q_{\mathrm{sys}}
+    -
+    \WW_{\mathrm{nc}}^{\mathrm{env}}
+    +
+    \WW_{\mathrm{proto}}^{\mathrm{on}}.
+\]
+Equivalently, since $Q_{\mathrm{bath}}=-Q_{\mathrm{sys}}$,
+\[
+    \Delta U
+    =
+    -
+    \WW_{\mathrm{nc}}^{\mathrm{env}}
+    +
+    \WW_{\mathrm{proto}}^{\mathrm{on}}
+    -
+    Q_{\mathrm{bath}}.
+\]
+
+\section{Model}
+
+\begin{formulaentry}[Model]{Original force}
+    \tags{network dynamics, stochastic energetics, protocol}
+
+    \conditions{The node dynamics is $\dot{x}_i=F_i(\xx;p(t))+\eta_i(t)$ with
+    $f_i=r_i(t)(a_i-x_i)$ and $h(x_i,x_j)=x_j-x_i$.}
+
+    \textbf{Deterministic force}
+    \[
+        F_i(\xx;p(t))
+        =
+        r_i(t)(a_i-x_i)
+        +
+        \sum_{j\neq i} W_{ij}(t)(x_j-x_i).
+    \]
+
+    \textbf{Matrix form}
+    \[
+        \dot{\xx}=\FF(\xx;p(t))+\etaVec(t),
+        \qquad
+        \FF(\xx;p(t))=\bb(p(t))+\QQ(p(t))\xx,
+    \]
+    where
+    \[
+        b_i(p)=r_i a_i,
+        \qquad
+        [\QQ(p)]_{ij}
+        =
+        \begin{cases}
+            W_{ij}, & i\neq j,\\
+            -r_i-\displaystyle\sum_{k\neq i}W_{ik}, & i=j.
+        \end{cases}
+    \]
+
+    \textbf{Note}
+
+    The force is already linear/affine in $\xx$, so $\QQ(p)$ is the exact
+    coefficient matrix of the original force.
+\end{formulaentry}
+
+\section{Force Decomposition and Internal Energy}
+
+\begin{formulaentry}[Decomposition]{Conservative and nonconservative forces}
+    \tags{symmetric part, antisymmetric part, nonconservative force}
+
+    Decompose $\QQ$ into symmetric and antisymmetric parts:
+    \[
+        S(p)=\frac{\QQ(p)+\QQ^{\transpose}(p)}{2},
+        \qquad
+        A(p)=\frac{\QQ(p)-\QQ^{\transpose}(p)}{2}.
+    \]
+
+    Then
+    \[
+        \FF(\xx;p)
+        =
+        \bb(p)+S(p)\xx+A(p)\xx
+        =
+        \FF_c+\FF_{\mathrm{nc}},
+    \]
+    with
+    \[
+        \FF_c=\bb+S\xx=-\nabla U,
+        \qquad
+        \FF_{\mathrm{nc}}=A\xx .
+    \]
+
+    In components,
+    \[
+        S_{ii}=-r_i-\sum_{j\neq i}W_{ij},
+        \qquad
+        S_{ij}=\frac{W_{ij}+W_{ji}}{2}\quad (i\neq j),
+    \]
+    \[
+        A_{ii}=0,
+        \qquad
+        A_{ij}=\frac{W_{ij}-W_{ji}}{2}\quad (i\neq j).
+    \]
+
+    If $W_{ij}=W_{ji}$ for all edges, then $A=0$ and there is no
+    nonconservative force. Directed or nonreciprocal networks generally have
+    $A\neq 0$.
+\end{formulaentry}
+
+\begin{formulaentry}[Energy]{Internal energy}
+    \tags{potential, internal energy}
+
+    \textbf{Compact form}
+    \[
+        U(\xx;p)
+        =
+        -\bb(p)^{\transpose}\xx
+        -
+        \frac{1}{2}\xx^{\transpose}S(p)\xx .
+    \]
+
+    \textbf{Expanded form}
+    \[
+        U(\xx;p)
+        =
+        -\sum_i r_i a_i x_i
+        +
+        \frac{1}{2}
+        \sum_i
+        \left[
+            r_i+\sum_{j\neq i}W_{ij}
+        \right]x_i^2
+        -
+        \sum_{i<j}
+        \frac{W_{ij}+W_{ji}}{2}x_i x_j .
+    \]
+
+    The explicit dependence of $U$ on $p(t)$ is the origin of protocol work.
+    During a protocol, $U$ changes both because the state $\xx(t)$ moves and
+    because the parameters $p(t)$ are externally changed.
+\end{formulaentry}
+
+\section{Continuous Trajectory Energetics}
+
+\begin{formulaentry}[Heat]{Heat absorbed by the system}
+    \tags{heat, Stratonovich}
+
+    \conditions{The heat convention is heat absorbed by the system.}
+
+    \[
+        \delta Q_{\mathrm{sys}}
+        =
+        -\FF(\xx;p(t))\circ\dd\xx
+        =
+        -\sum_i F_i(\xx;p(t))\circ\dd x_i .
+    \]
+
+    Therefore,
+    \[
+        Q_{\mathrm{sys}}[0,\tau]
+        =
+        -\int_0^\tau
+        \FF(\xx;p(t))\circ\dd\xx .
+    \]
+
+    In components,
+    \[
+        Q_{\mathrm{sys}}[0,\tau]
+        =
+        -\int_0^\tau
+        \sum_i
+        \left[
+            r_i(t)(a_i-x_i)
+            +
+            \sum_{j\neq i}W_{ij}(t)(x_j-x_i)
+        \right]\circ \dd x_i .
+    \]
+
+    The heat dissipated to the bath is
+    \[
+        Q_{\mathrm{bath}}=-Q_{\mathrm{sys}}.
+    \]
+\end{formulaentry}
+
+\begin{formulaentry}[Work]{Nonconservative work}
+    \tags{work, antisymmetric force}
+
+    The nonconservative force is
+    \[
+        \FF_{\mathrm{nc}}=A(p(t))\xx .
+    \]
+
+    The work done by the asymmetric network couplings on the environment is
+    \[
+        \delta \WW_{\mathrm{nc}}^{\mathrm{env}}
+        =
+        -\FF_{\mathrm{nc}}\circ\dd\xx
+        =
+        -[A(p(t))\xx]\circ\dd\xx .
+    \]
+
+    Thus
+    \[
+        \WW_{\mathrm{nc}}^{\mathrm{env}}[0,\tau]
+        =
+        -\int_0^\tau [A(p(t))\xx(t)]\circ\dd\xx(t).
+    \]
+
+    If $A=0$, this contribution vanishes. With the work-done-on-system
+    convention, $\WW_{\mathrm{nc}}^{\mathrm{on}}
+    =-\WW_{\mathrm{nc}}^{\mathrm{env}}$.
+\end{formulaentry}
+
+\begin{formulaentry}[Work]{Protocol work}
+    \tags{protocol work, parameter work}
+
+    Since $p(t)=\{r_i(t),W_{ij}(t)\}$ is externally prescribed, protocol work is
+    an ordinary parameter integral:
+    \[
+        \delta \WW_{\mathrm{proto}}^{\mathrm{on}}
+        =
+        \frac{\partial U}{\partial p}\cdot\dd p.
+    \]
+
+    More explicitly,
+    \[
+        \delta \WW_{\mathrm{proto}}^{\mathrm{on}}
+        =
+        \sum_i\frac{\partial U}{\partial r_i}\dd r_i
+        +
+        \sum_{i\neq j}
+        \frac{\partial U}{\partial W_{ij}}\dd W_{ij}.
+    \]
+
+    For this model,
+    \[
+        \frac{\partial U}{\partial r_i}
+        =
+        -a_i x_i+\frac{1}{2}x_i^2,
+        \qquad
+        \frac{\partial U}{\partial W_{ij}}
+        =
+        \frac{1}{2}x_i(x_i-x_j).
+    \]
+
+    Therefore,
+    \[
+        \delta \WW_{\mathrm{proto}}^{\mathrm{on}}
+        =
+        \sum_i
+        \left(
+            -a_i x_i+\frac{1}{2}x_i^2
+        \right)\dd r_i
+        +
+        \frac{1}{2}
+        \sum_{i\neq j}
+        x_i(x_i-x_j)\dd W_{ij}.
+    \]
+
+    The opposite convention is
+    $\WW_{\mathrm{proto}}^{\mathrm{by}}=-\WW_{\mathrm{proto}}^{\mathrm{on}}$.
+\end{formulaentry}
+
+\begin{formulaentry}[First law]{First law}
+    \tags{first law, sign convention}
+
+    With the mixed convention used here,
+    \[
+        \WW_{\mathrm{tot}}
+        =
+        -\WW_{\mathrm{nc}}^{\mathrm{env}}
+        +
+        \WW_{\mathrm{proto}}^{\mathrm{on}}.
+    \]
+
+    The first law is
+    \[
+        \Delta U
+        =
+        Q_{\mathrm{sys}}
+        +
+        \WW_{\mathrm{tot}},
+    \]
+    or, equivalently,
+    \[
+        \Delta U
+        =
+        \WW_{\mathrm{tot}}
+        -
+        Q_{\mathrm{bath}}.
+    \]
+\end{formulaentry}
+
+\section{Entropy}
+
+\begin{formulaentry}[Entropy]{Medium entropy}
+    \tags{medium entropy, bath entropy, effective temperature}
+
+    Assume the noise covariance is
+    \[
+        \langle \eta_i(t)\eta_j(t')\rangle
+        =
+        \sigma_{ij}\delta(t-t').
+    \]
+
+    If $\sigma$ is diagonal and, in units where $\gamma_i=k_B=1$,
+    \[
+        \sigma_{ii}=2D_i=2T_i,
+        \qquad
+        T_i=\frac{\sigma_{ii}}{2},
+    \]
+    then
+    \[
+        \Delta S_{\mathrm{med}}
+        =
+        -\sum_i\int_0^\tau\frac{\delta q_i}{T_i}
+        =
+        \sum_i\int_0^\tau
+        \frac{F_i(\xx;p(t))\circ\dd x_i}{T_i}.
+    \]
+
+    Equivalently,
+    \[
+        \Delta S_{\mathrm{med}}
+        =
+        2\sum_i\int_0^\tau
+        \frac{F_i(\xx;p(t))\circ\dd x_i}{\sigma_{ii}}.
+    \]
+\end{formulaentry}
+
+\begin{formulaentry}[Entropy]{System entropy and total entropy production}
+    \tags{system entropy, entropy production}
+
+    The stochastic system entropy is
+    \[
+        s_{\mathrm{sys}}(\xx,t)=-\ln\rho(\xx,t).
+    \]
+
+    Hence
+    \[
+        \Delta S_{\mathrm{sys}}
+        =
+        -\ln\rho(\xx_\tau,\tau)+\ln\rho(\xx_0,0).
+    \]
+
+    This term cannot be obtained from a single trajectory alone; it requires
+    information about $\rho(\xx,t)$.
+
+    The total entropy production is
+    \[
+        \Delta S_{\mathrm{tot}}
+        =
+        \Delta S_{\mathrm{sys}}
+        +
+        \Delta S_{\mathrm{med}}.
+    \]
+\end{formulaentry}
+
+\section{Discrete Trajectory Formulae}
+
+\begin{formulaentry}[Numerics]{Midpoint rule}
+    \tags{discrete trajectory, Stratonovich midpoint rule}
+
+    Let the time grid be $t_0,t_1,\ldots,t_N$, with
+    \[
+        \xx^n=\xx(t_n),
+        \qquad
+        r_i^n=r_i(t_n),
+        \qquad
+        W_{ij}^n=W_{ij}(t_n).
+    \]
+
+    Define
+    \[
+        \bar{x}_i^n=\frac{x_i^{n+1}+x_i^n}{2},
+        \qquad
+        \Delta x_i^n=x_i^{n+1}-x_i^n,
+    \]
+    \[
+        \bar{r}_i^n=\frac{r_i^{n+1}+r_i^n}{2},
+        \qquad
+        \bar{W}_{ij}^n=\frac{W_{ij}^{n+1}+W_{ij}^n}{2}.
+    \]
+
+    The midpoint force is
+    \[
+        \bar{F}_i^n
+        =
+        \bar{r}_i^n(a_i-\bar{x}_i^n)
+        +
+        \sum_{j\neq i}
+        \bar{W}_{ij}^n(\bar{x}_j^n-\bar{x}_i^n).
+    \]
+
+    The heat increment is
+    \[
+        \Delta Q_{\mathrm{sys}}^n
+        =
+        -\sum_i\bar{F}_i^n\Delta x_i^n.
+    \]
+\end{formulaentry}
+
+\begin{formulaentry}[Numerics]{Discrete work and entropy}
+    \tags{discrete work, discrete entropy}
+
+    Build
+    \[
+        \bar{A}_{ij}^n
+        =
+        \frac{\bar{W}_{ij}^n-\bar{W}_{ji}^n}{2}.
+    \]
+
+    The nonconservative work increment done on the environment is
+    \[
+        \Delta \WW_{\mathrm{nc}}^{\mathrm{env},n}
+        =
+        -\sum_i
+        [\bar{A}^n\bar{\xx}^n]_i
+        \Delta x_i^n.
+    \]
+
+    The protocol increments are
+    \[
+        \Delta r_i^n=r_i^{n+1}-r_i^n,
+        \qquad
+        \Delta W_{ij}^n=W_{ij}^{n+1}-W_{ij}^n.
+    \]
+
+    The protocol-work increment done on the system is
+    \[
+        \Delta \WW_{\mathrm{proto}}^{\mathrm{on},n}
+        =
+        \sum_i
+        \left[
+            -a_i\bar{x}_i^n+\frac{1}{2}(\bar{x}_i^n)^2
+        \right]\Delta r_i^n
+        +
+        \frac{1}{2}
+        \sum_{i\neq j}
+        \bar{x}_i^n(\bar{x}_i^n-\bar{x}_j^n)
+        \Delta W_{ij}^n .
+    \]
+
+    The total work increment is
+    \[
+        \Delta \WW_{\mathrm{tot}}^n
+        =
+        -\Delta \WW_{\mathrm{nc}}^{\mathrm{env},n}
+        +
+        \Delta \WW_{\mathrm{proto}}^{\mathrm{on},n}.
+    \]
+
+    The medium entropy increment is
+    \[
+        \Delta S_{\mathrm{med}}^n
+        =
+        \sum_i\frac{\bar{F}_i^n\Delta x_i^n}{T_i}
+        =
+        2\sum_i
+        \frac{\bar{F}_i^n\Delta x_i^n}{\sigma_{ii}}.
+    \]
+\end{formulaentry}
+
+\section{Protocol Types}
+
+\begin{formulaentry}[Protocol]{Smooth protocol}
+    \tags{Riemann--Stieltjes integral, protocol work}
+
+    For smooth protocols,
+    \[
+        \WW_{\mathrm{proto}}^{\mathrm{on}}
+        =
+        \int_0^\tau
+        \sum_i
+        \frac{\partial U}{\partial r_i}
+        \dot{r}_i(t)\dd t
+        +
+        \int_0^\tau
+        \sum_{i\neq j}
+        \frac{\partial U}{\partial W_{ij}}
+        \dot{W}_{ij}(t)\dd t.
+    \]
+
+    Equivalently,
+    \[
+        \WW_{\mathrm{proto}}^{\mathrm{on}}
+        =
+        \int
+        \sum_i\frac{\partial U}{\partial r_i}\dd r_i
+        +
+        \int
+        \sum_{i\neq j}
+        \frac{\partial U}{\partial W_{ij}}\dd W_{ij}.
+    \]
+
+    Numerically, this is implemented by summing the increments
+    $\Delta r_i^n$ and $\Delta W_{ij}^n$ at each time step.
+\end{formulaentry}
+
+\begin{formulaentry}[Protocol]{Linear ramp}
+    \tags{linear ramp, protocol}
+
+    If
+    \[
+        r_i(t)=r_i^0+\epsilon_i\frac{t}{\tau},
+        \qquad
+        W_{ij}(t)=W_{ij}^0+\epsilon_{ij}\frac{t}{\tau},
+    \]
+    then
+    \[
+        \Delta r_i^n=\frac{\epsilon_i}{\tau}\Delta t,
+        \qquad
+        \Delta W_{ij}^n=\frac{\epsilon_{ij}}{\tau}\Delta t.
+    \]
+
+    Substitute these increments directly into
+    $\Delta \WW_{\mathrm{proto}}^{\mathrm{on},n}$.
+\end{formulaentry}
+
+\begin{formulaentry}[Protocol]{Step change}
+    \tags{step change, energy jump}
+
+    Suppose the protocol jumps instantaneously at $t_n$ from
+    \[
+        p^-=(r^-,W^-)
+    \]
+    to
+    \[
+        p^+=(r^+,W^+).
+    \]
+
+    The state does not change during the instantaneous jump:
+    \[
+        \xx^+=\xx^-.
+    \]
+
+    Therefore the protocol work is the energy jump at fixed state:
+    \[
+        \Delta \WW_{\mathrm{proto}}^{\mathrm{on}}
+        =
+        U(\xx^n;p^+)-U(\xx^n;p^-).
+    \]
+
+    Expanded,
+    \[
+        \Delta \WW_{\mathrm{proto}}^{\mathrm{on}}
+        =
+        \sum_i
+        \left[
+            -a_i x_i^n+\frac{1}{2}(x_i^n)^2
+        \right]
+        (r_i^+-r_i^-)
+        +
+        \frac{1}{2}
+        \sum_{i\neq j}
+        x_i^n(x_i^n-x_j^n)
+        (W_{ij}^+-W_{ij}^-).
+    \]
+
+    Since $\dd\xx=0$ during the jump,
+    \[
+        \Delta Q_{\mathrm{sys}}=0,
+        \qquad
+        \Delta \WW_{\mathrm{nc}}^{\mathrm{env}}=0,
+        \qquad
+        \Delta \WW_{\mathrm{proto}}^{\mathrm{on}}=\Delta U.
+    \]
+\end{formulaentry}
+
+\begin{formulaentry}[Protocol]{Undirected edge parameter}
+    \tags{undirected network, shared edge weight}
+
+    If an undirected edge is represented by a single shared parameter,
+    \[
+        W_{ij}=W_{ji},
+    \]
+    then $\dd W_{ij}$ and $\dd W_{ji}$ should not be counted as independent
+    parameter changes. For an edge parameter $W_{ij}$ with $i<j$,
+    \[
+        \frac{\partial U}{\partial W_{ij}}
+        =
+        \frac{1}{2}(x_i-x_j)^2.
+    \]
+
+    Therefore,
+    \[
+        \dd \WW_{\mathrm{proto}}^{\mathrm{on}}
+        =
+        \sum_i
+        \left(
+            -a_i x_i+\frac{1}{2}x_i^2
+        \right)\dd r_i
+        +
+        \frac{1}{2}
+        \sum_{i<j}
+        (x_i-x_j)^2\dd W_{ij}.
+    \]
+
+    The discrete form is
+    \[
+        \Delta \WW_{\mathrm{proto}}^{\mathrm{on},n}
+        =
+        \sum_i
+        \left[
+            -a_i\bar{x}_i^n+\frac{1}{2}(\bar{x}_i^n)^2
+        \right]\Delta r_i^n
+        +
+        \frac{1}{2}
+        \sum_{i<j}
+        (\bar{x}_i^n-\bar{x}_j^n)^2
+        \Delta W_{ij}^n .
+    \]
+\end{formulaentry}
+
+\section{Implementation Checklist}
+
+\begin{formulaentry}[Implementation]{Per-step calculation}
+    \tags{simulation, implementation}
+
+    For each step $n\to n+1$:
+    \begin{enumerate}
+        \item Read $\xx^n,\xx^{n+1},p^n,p^{n+1}$.
+        \item Compute $\bar{\xx}^n$, $\bar{p}^n$, $\Delta\xx^n$, and
+        $\Delta p^n$.
+        \item Compute $\bar{F}_i^n$ from the midpoint protocol.
+        \item Accumulate $\Delta Q_{\mathrm{sys}}^n$.
+        \item Build $\bar{A}^n$ from $\bar{W}_{ij}^n$.
+        \item Accumulate $\Delta\WW_{\mathrm{nc}}^{\mathrm{env},n}$.
+        \item Accumulate $\Delta\WW_{\mathrm{proto}}^{\mathrm{on},n}$ from
+        $\Delta r_i^n$ and $\Delta W_{ij}^n$.
+        \item Accumulate $\Delta S_{\mathrm{med}}^n$ if medium entropy is
+        needed.
+    \end{enumerate}
+\end{formulaentry}
+
+\begin{formulaentry}[Check]{First-law consistency check}
+    \tags{debugging, first law}
+
+    After implementation, check whether each trajectory segment satisfies
+    \[
+        \Delta U
+        =
+        Q_{\mathrm{sys}}
+        -
+        \WW_{\mathrm{nc}}^{\mathrm{env}}
+        +
+        \WW_{\mathrm{proto}}^{\mathrm{on}}.
+    \]
+
+    Equivalently,
+    \[
+        \Delta U
+        =
+        -
+        \WW_{\mathrm{nc}}^{\mathrm{env}}
+        +
+        \WW_{\mathrm{proto}}^{\mathrm{on}}
+        -
+        Q_{\mathrm{bath}}.
+    \]
+
+    With the midpoint rule, the discrepancy should decrease as $\Delta t$
+    becomes smaller. This is the main diagnostic for checking whether the heat
+    and protocol-work terms have been implemented consistently.
+\end{formulaentry}
+
+\end{document}
